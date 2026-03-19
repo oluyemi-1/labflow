@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabFlow — Interactive User Manual</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Outfit', sans-serif; background: #0a0e1a; color: #e0e4ef; min-height: 100vh; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+code { font-family: 'JetBrains Mono', monospace; }
+
+.header { background: linear-gradient(135deg, #0B1D3A 0%, #132743 100%); border-bottom: 1px solid rgba(0,164,153,0.3); padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; }
+.header-title { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+.header-title .teal { color: #00A499; }
+.header-title .sub { font-size: 13px; font-weight: 400; color: #6b7a99; margin-left: 12px; }
+.header-version { font-size: 13px; color: #4a5a7a; margin-top: 4px; }
+.header-actions { display: flex; gap: 8px; }
+
+.btn { border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Outfit', sans-serif; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+.btn:hover { transform: translateY(-1px); }
+.btn-play { background: linear-gradient(135deg, #00A499, #00796B); color: #fff; }
+.btn-pause { background: rgba(220,38,38,0.2); border: 1px solid rgba(220,38,38,0.4); color: #ef4444; }
+.btn-resume { background: rgba(0,164,153,0.15); border: 1px solid rgba(0,164,153,0.4); color: #00A499; }
+.btn-ghost { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #8899a6; font-weight: 500; }
+
+.phase-nav { display: flex; overflow-x: auto; gap: 2px; padding: 0 16px; background: rgba(0,0,0,0.3); }
+.phase-tab { flex: 1 0 auto; min-width: 100px; padding: 12px 16px; border: none; background: transparent; color: #6b7a99; font-size: 12px; font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.3s; white-space: nowrap; font-family: 'Outfit', sans-serif; }
+.phase-tab.active { color: #fff; font-weight: 700; }
+.phase-tab .icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+.main { padding: 24px 32px; max-width: 900px; margin: 0 auto; }
+
+/* Overview */
+.overview-title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.overview-sub { color: #6b7a99; font-size: 14px; margin-bottom: 24px; }
+.flow-card { border-radius: 12px; padding: 16px 20px; cursor: pointer; display: flex; align-items: center; gap: 16px; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
+.flow-card:hover { transform: scale(1.02); }
+.flow-card .icon { font-size: 28px; }
+.flow-card .title { font-size: 16px; font-weight: 700; color: #fff; }
+.flow-card .count { font-size: 12px; color: rgba(255,255,255,0.6); }
+.flow-card .arrow { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.4); }
+.flow-connector { display: flex; justify-content: center; padding: 2px 0; }
+.flow-connector-line { width: 2px; height: 16px; background: rgba(0,164,153,0.4); }
+.flow-branch { display: flex; align-items: center; gap: 8px; margin-left: 60px; margin-top: -4px; margin-bottom: -4px; }
+.flow-branch-line { width: 40px; height: 2px; background: rgba(245,127,23,0.4); }
+.flow-branch-text { font-size: 11px; color: #F57F17; font-weight: 500; }
+
+/* Phase detail */
+.phase-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; animation: fadeIn 0.4s ease; }
+.phase-icon { font-size: 36px; filter: drop-shadow(0 0 8px rgba(0,164,153,0.3)); }
+.phase-name { font-size: 24px; font-weight: 700; color: #fff; }
+.phase-meta { font-size: 13px; color: #6b7a99; }
+
+.progress-bar { display: flex; gap: 4px; margin-bottom: 24px; }
+.progress-segment { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); transition: all 0.5s ease; cursor: pointer; }
+
+.step-card { border-radius: 12px; padding: 14px 20px; cursor: pointer; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); border: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); opacity: 0.4; transform: scale(0.98); margin-bottom: 8px; }
+.step-card.active { padding: 20px; opacity: 1; transform: scale(1); }
+.step-card.past { opacity: 1; }
+.step-inner { display: flex; align-items: flex-start; gap: 14px; }
+.step-icon-box { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; transition: all 0.4s; background: rgba(255,255,255,0.05); }
+.step-icon-box.active { box-shadow: 0 0 20px rgba(0,0,0,0.3); }
+.step-num { font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.step-label { font-size: 15px; font-weight: 600; color: #8899a6; }
+.step-label.active { color: #fff; }
+.step-detail { animation: slideDown 0.3s ease; margin-top: 8px; }
+.step-detail p { font-size: 13px; line-height: 1.7; color: #a0aec0; }
+.step-path { margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+.step-path-label { font-size: 11px; color: #4a5a7a; font-family: 'JetBrains Mono', monospace; }
+.step-path-code { font-size: 12px; padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; }
+.step-check { color: #10b981; font-size: 16px; }
+
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; gap: 12px; }
+
+/* Platnik footer */
+.footer { text-align: center; padding: 24px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 40px; }
+.footer-text { font-size: 12px; color: #4a5a7a; }
+.footer-text .company { color: #00A499; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 200px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">
+      <span class="teal">Lab</span>Flow
+      <span class="sub">Interactive User Manual</span>
+    </div>
+    <div class="header-version">FHIR-Native Pathology LIMS — Workflow Reference v0.9.0</div>
+  </div>
+  <div class="header-actions" id="headerActions"></div>
+</div>
+
+<div class="phase-nav" id="phaseNav"></div>
+
+<div class="main" id="mainContent"></div>
+
+<div class="footer">
+  <div class="footer-text"><span class="company">Platnik Solutions Ltd</span> · Company No. 17076988 · LabFlow v0.9.0 · March 2026</div>
+</div>
+
+<script>
+const PHASES = [
+  { id:"registration", title:"Sample Registration", icon:"🏥", color:"#1565C0", bgGrad:"linear-gradient(135deg, #1565C0 0%, #0D47A1 100%)", steps:[
+    { label:"Scan Barcode", detail:"Use the camera-based barcode scanner or type the barcode manually. No dedicated hardware required.", icon:"📷", path:"/Samples/Create" },
+    { label:"Identify Patient", detail:"Enter NHS Number or MRN. Patient details auto-populate from the PAS link if available.", icon:"🏷️", path:"/Samples/Create" },
+    { label:"Select Test Panels", detail:"Choose test codes: CRP, FBC, UE, TROP, LFT, COAG, TFT, LIPID, HBA1C, etc. Multiple panels per sample.", icon:"🧪", path:"/Samples/Create" },
+    { label:"Set Priority", detail:"STAT (red, 60 min TAT) · Urgent (amber, 2h TAT) · Routine (blue, 4h TAT). STAT samples always schedule first.", icon:"⚡", path:"/Samples/Create" },
+    { label:"Register & Schedule", detail:"Click 'Register & Schedule' — sample is created and all tests are auto-scheduled to instruments simultaneously.", icon:"✅", path:"/Samples/Create" },
+  ]},
+  { id:"scheduling", title:"Intelligent Scheduling", icon:"📊", color:"#00A499", bgGrad:"linear-gradient(135deg, #00A499 0%, #00796B 100%)", steps:[
+    { label:"Priority Ordering", detail:"STAT tests always scheduled before Urgent, Urgent before Routine. Within the same priority, FIFO (first-in, first-out).", icon:"🔴", path:"/Schedule" },
+    { label:"Instrument Matching", detail:"Each test code maps to an instrument type: CRP→Chemistry, FBC→Haematology, TROP→Immunology, COAG→Coagulation.", icon:"🔬", path:"/Schedule" },
+    { label:"Load Balancing", detail:"Among eligible instruments of the correct type, LabFlow selects the one with the fewest queued slots. Chemistry tests split across cobas Bay 1 and Bay 2.", icon:"⚖️", path:"/Schedule" },
+    { label:"Gantt Allocation", detail:"A ScheduleSlot is created with calculated start time and estimated duration. The bar appears on the Gantt chart in the instrument's row.", icon:"📊", path:"/Schedule" },
+    { label:"Real-time Updates", detail:"Stats cards update: Pending → Scheduled. The 'X future' indicator shows scheduled-but-not-yet-started tests. All via SignalR WebSocket.", icon:"🔄", path:"/Schedule" },
+  ]},
+  { id:"analysis", title:"Instrument Analysis", icon:"🔬", color:"#7B2D8E", bgGrad:"linear-gradient(135deg, #7B2D8E 0%, #4A148C 100%)", steps:[
+    { label:"Test Starts Running", detail:"When the scheduled start time arrives, test status changes to Running. Instrument badge changes to Running. Live Events shows 'Test Started'.", icon:"▶️", path:"/Schedule" },
+    { label:"ASTM / HL7 Communication", detail:"The instrument analyses the sample and transmits results via ASTM E1394 (cobas, Sysmex, Stago) or HL7 v2.5.1 MLLP (Alinity, ABL90) over TCP/IP.", icon:"📡", path:"/Middleware" },
+    { label:"Middleware Receives", detail:"LabFlow's TCP listener receives the raw message on the configured port (9101–9106). The message appears in the Live Message Feed.", icon:"📨", path:"/Middleware" },
+    { label:"Protocol Parsing", detail:"ASTMProtocolHandler or HL7v2Parser extracts: TestCode, Value, Unit, ReferenceRange, AbnormalFlag from the raw instrument message.", icon:"⚙️", path:"/Middleware" },
+    { label:"Panel Mapping", detail:"Analyte results (Na, K, Cl) are mapped back to the panel-level TestRequest (UE) via PanelAnalyteMapping. Bridges what clinicians order vs what instruments return.", icon:"🗺️", path:"/Middleware" },
+  ]},
+  { id:"results", title:"Results Processing", icon:"📋", color:"#E65100", bgGrad:"linear-gradient(135deg, #E65100 0%, #BF360C 100%)", steps:[
+    { label:"Results Stored", detail:"Each analyte value is stored with its unit, reference range, and calculated abnormal flag. Panels use compound format: 'Na: 142 mmol/L; K: 4.8 mmol/L; ...'", icon:"💾", path:"/Results" },
+    { label:"Flags Assigned", detail:"Each analyte is automatically flagged: ✓ Normal (green), ↑ High (amber), ↑↑ Critical High (red), ↓ Low (amber), ↓↓ Critical Low (red).", icon:"🚩", path:"/Results" },
+    { label:"Panel Cards Render", detail:"Results appear as expandable panel cards with visual range bars. Click a panel to expand and see individual analyte rows. Critical/abnormal panels auto-expand.", icon:"📊", path:"/Results" },
+    { label:"TAT Calculated", detail:"Turnaround time is calculated: CompletedAt minus ReceivedAt. Displayed as a progress bar against the target TAT. Breaches are flagged in red.", icon:"⏱️", path:"/Results" },
+    { label:"Schedule Completes", detail:"The ScheduleSlot status moves to Complete. The Gantt bar disappears. Live Events shows 'Result Complete' with the TAT.", icon:"✅", path:"/Schedule" },
+  ]},
+  { id:"validation", title:"Validation & Reporting", icon:"✔️", color:"#2E7D32", bgGrad:"linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%)", steps:[
+    { label:"Review Results", detail:"A Senior BMS, Section Lead, or Lab Manager opens the SampleResults page. The validation banner shows 'X tests awaiting validation'.", icon:"👁️", path:"/Results/SampleResults/{id}" },
+    { label:"Validate Individual", detail:"Click 'Validate' on a single panel to authorise that test. The button changes to a green tick with the validation timestamp.", icon:"☑️", path:"/Results/SampleResults/{id}" },
+    { label:"Validate All", detail:"Click 'Validate All' to authorise all pending results for the sample in one action. A confirmation dialog appears.", icon:"✅", path:"/Results/SampleResults/{id}" },
+    { label:"Print Report", detail:"Click 'Print Report' to generate a print-ready clinical laboratory report with patient details, analyte results, reference ranges, flags, and TAT.", icon:"🖨️", path:"/Results/PrintReport/{id}" },
+    { label:"FHIR Published", detail:"Validated results are immediately available as FHIR R4 DiagnosticReport resources using UK Core profiles. Status changes to 'final'.", icon:"🌐", path:"/api/fhir/DiagnosticReport/{id}" },
+  ]},
+  { id:"qc", title:"Quality Control", icon:"🎯", color:"#C62828", bgGrad:"linear-gradient(135deg, #C62828 0%, #B71C1C 100%)", steps:[
+    { label:"Run QC Material", detail:"At the start of each day (or shift), QC control materials are run on each instrument at L1 (normal) and L2 (abnormal) levels.", icon:"🧫", path:"/QC" },
+    { label:"Submit QC Result", detail:"The BMS submits the measured value via the Submit QC form. Select instrument, analyte, control level, enter value. Z-score calculated automatically.", icon:"📝", path:"/QC/Submit" },
+    { label:"Westgard Evaluation", detail:"Six rules evaluated: 1-2s (warning), 1-3s (reject), 2-2s (reject), R-4s (reject), 4-1s (reject), 10x (reject). PASS or FAIL with specific rule citation.", icon:"📏", path:"/QC" },
+    { label:"Levey-Jennings Chart", detail:"Click the chart icon on any QC row to open the interactive LJ chart. Shows ±1SD, ±2SD, ±3SD lines with pass/fail colour-coded data points.", icon:"📈", path:"/QC" },
+    { label:"Alert on Failure", detail:"Failed QC triggers an alert badge, an entry in the Alerts page, and an email notification to the Section Lead. Instrument is flagged.", icon:"🚨", path:"/Alerts" },
+  ]},
+  { id:"failure", title:"Failure & Recovery", icon:"🔧", color:"#F57F17", bgGrad:"linear-gradient(135deg, #F57F17 0%, #E65100 100%)", steps:[
+    { label:"Detect Problem", detail:"Instrument error mid-run, sample quality issue, QC failure invalidating results, or test running 30+ min past expected completion (timeout warning).", icon:"⚠️", path:"/Results" },
+    { label:"Fail Test", detail:"Lab manager clicks the red Fail button on the Results page. Test status → Failed. Schedule slot → Cancelled. TAT is still recorded.", icon:"❌", path:"/Results/SampleResults/{id}" },
+    { label:"Cancel Test", detail:"If ordered in error, click Cancel instead. Test status → Cancelled. This is terminal — no further action possible.", icon:"🚫", path:"/Results/SampleResults/{id}" },
+    { label:"Rerun Test", detail:"Click the amber Rerun button on a failed test. All result data is cleared. The old ScheduleSlot is deleted. Test resets to Pending.", icon:"🔄", path:"/Results/SampleResults/{id}" },
+    { label:"Auto-Reschedule", detail:"The scheduling engine immediately picks up the Pending test and allocates it to the next available (potentially different) instrument. A new Gantt bar appears.", icon:"📊", path:"/Schedule" },
+  ]},
+  { id:"fhir", title:"FHIR Integration", icon:"🌐", color:"#0277BD", bgGrad:"linear-gradient(135deg, #0277BD 0%, #01579B 100%)", steps:[
+    { label:"CapabilityStatement", detail:"GET /api/fhir/metadata — Describes what LabFlow supports. Resources: DiagnosticReport, Observation, Patient, Device, Bundle, ServiceRequest.", icon:"📄", path:"/api/fhir/metadata" },
+    { label:"DiagnosticReport", detail:"GET /api/fhir/DiagnosticReport?patient={NHS} — Returns a searchset Bundle of all lab reports for a patient. UK Core profile: UKCore-DiagnosticReport-Lab.", icon:"📊", path:"/api/fhir/DiagnosticReport" },
+    { label:"Observations", detail:"Each test result is an Observation with SNOMED CT coding, value, unit, reference range, and interpretation flag. Linked via result references.", icon:"🔍", path:"/api/fhir/Observation/{id}" },
+    { label:"Patient Bundle", detail:"GET /api/fhir/Bundle?patient={NHS} — Returns the complete package: Patient + all DiagnosticReports + all Observations in a single FHIR Bundle.", icon:"📦", path:"/api/fhir/Bundle" },
+    { label:"NHS Integration", detail:"Standards-compliant output ready for GP Connect, Shared Care Records, NHS Spine. NHS Number as primary identifier. DAPB4101 aligned.", icon:"🏛️", path:"/api/fhir" },
+  ]},
+];
+
+let state = { activePhase: null, activeStep: 0, isPlaying: false, playPhaseIdx: 0, playStepIdx: 0, showOverview: true, timer: null };
+
+function render() {
+  renderActions();
+  renderNav();
+  renderMain();
+}
+
+function renderActions() {
+  const el = document.getElementById('headerActions');
+  if (state.showOverview) {
+    el.innerHTML = '<button class="btn btn-play" onclick="startPlay()">▶ Play Full Walkthrough</button>';
+  } else if (state.isPlaying) {
+    el.innerHTML = '<button class="btn btn-pause" onclick="stopPlay()">⏸ Pause</button><button class="btn btn-ghost" onclick="goOverview()">Overview</button>';
+  } else {
+    el.innerHTML = '<button class="btn btn-resume" onclick="startPlay()">▶ Play</button><button class="btn btn-ghost" onclick="goOverview()">Overview</button>';
+  }
+}
+
+function renderNav() {
+  const el = document.getElementById('phaseNav');
+  el.innerHTML = PHASES.map(p => {
+    const active = state.activePhase === p.id;
+    return `<button class="phase-tab ${active ? 'active' : ''}" onclick="selectPhase('${p.id}')" style="${active ? 'background:' + p.bgGrad + ';border-bottom-color:' + p.color : ''}"><span class="icon">${p.icon}</span>${p.title}</button>`;
+  }).join('');
+}
+
+function renderMain() {
+  const el = document.getElementById('mainContent');
+  if (state.showOverview) {
+    el.innerHTML = renderOverview();
+    el.style.animation = 'fadeIn 0.5s ease';
+  } else {
+    const phase = PHASES.find(p => p.id === state.activePhase);
+    if (!phase) return;
+    el.innerHTML = renderPhaseDetail(phase);
+    el.style.animation = 'fadeIn 0.4s ease';
+  }
+}
+
+function renderOverview() {
+  let html = '<h2 class="overview-title">LabFlow Workflow Overview</h2>';
+  html += '<p class="overview-sub">Click any phase to explore, or press Play for an animated walkthrough of the entire workflow.</p>';
+  html += '<div style="display:flex;flex-direction:column;gap:4px;max-width:700px;margin:0 auto">';
+  PHASES.forEach((p, i) => {
+    html += `<div class="flow-card" onclick="selectPhase('${p.id}')" style="background:${p.bgGrad}">
+      <span class="icon">${p.icon}</span>
+      <div><div class="title">${p.title}</div><div class="count">${p.steps.length} steps</div></div>
+      <div class="arrow">Click to explore →</div>
+    </div>`;
+    if (i < PHASES.length - 1) {
+      html += '<div class="flow-connector"><div class="flow-connector-line"></div></div>';
+    }
+    if (p.id === 'results') {
+      html += '<div class="flow-branch"><div class="flow-branch-line"></div><div class="flow-branch-text">Error? → Failure & Recovery → Reschedule</div></div>';
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderPhaseDetail(phase) {
+  const phaseIdx = PHASES.indexOf(phase);
+  let html = `<div class="phase-header">
+    <span class="phase-icon">${phase.icon}</span>
+    <div><div class="phase-name">${phase.title}</div><div class="phase-meta">Phase ${phaseIdx + 1} of ${PHASES.length} — ${phase.steps.length} steps</div></div>
+  </div>`;
+
+  // Progress bar
+  html += '<div class="progress-bar">';
+  phase.steps.forEach((_, i) => {
+    html += `<div class="progress-segment" onclick="goStep(${i})" style="background:${i <= state.activeStep ? phase.color : 'rgba(255,255,255,0.1)'}"></div>`;
+  });
+  html += '</div>';
+
+  // Steps
+  phase.steps.forEach((step, i) => {
+    const isActive = i === state.activeStep;
+    const isPast = i < state.activeStep;
+    const isFuture = i > state.activeStep + 1;
+    const cardStyle = isActive
+      ? `background:linear-gradient(135deg, ${phase.color}15, ${phase.color}08);border-color:${phase.color}60;padding:20px;opacity:1;transform:scale(1);`
+      : `opacity:${isFuture ? '0.4' : '1'};`;
+    const iconStyle = isActive
+      ? `background:${phase.bgGrad};box-shadow:0 0 20px ${phase.color}40;`
+      : '';
+
+    html += `<div class="step-card ${isActive ? 'active' : ''} ${isPast ? 'past' : ''}" onclick="goStep(${i})" style="${cardStyle}">
+      <div class="step-inner">
+        <div class="step-icon-box ${isActive ? 'active' : ''}" style="${iconStyle}">${step.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="step-num" style="color:${phase.color}">STEP ${i + 1}</span>
+            <span class="step-label ${isActive ? 'active' : ''}">${step.label}</span>
+          </div>
+          ${isActive ? `<div class="step-detail">
+            <p>${step.detail}</p>
+            <div class="step-path">
+              <span class="step-path-label">PATH:</span>
+              <code class="step-path-code" style="color:${phase.color};background:${phase.color}15">${step.path}</code>
+            </div>
+          </div>` : ''}
+        </div>
+        ${isPast ? '<span class="step-check">✓</span>' : ''}
+      </div>
+    </div>`;
+  });
+
+  // Nav buttons
+  html += `<div class="nav-buttons">
+    <button class="btn btn-ghost" onclick="goPrev()">← Previous</button>
+    <button class="btn" style="background:${phase.bgGrad};color:#fff" onclick="goNext()">Next Step →</button>
+  </div>`;
+
+  return html;
+}
+
+function startPlay() {
+  state.showOverview = false;
+  state.playPhaseIdx = 0;
+  state.playStepIdx = 0;
+  state.activePhase = PHASES[0].id;
+  state.activeStep = 0;
+  state.isPlaying = true;
+  clearInterval(state.timer);
+  state.timer = setInterval(tick, 3000);
+  render();
+}
+
+function stopPlay() {
+  state.isPlaying = false;
+  clearInterval(state.timer);
+  render();
+}
+
+function goOverview() {
+  state.showOverview = true;
+  state.isPlaying = false;
+  state.activePhase = null;
+  clearInterval(state.timer);
+  render();
+}
+
+function selectPhase(id) {
+  state.isPlaying = false;
+  state.showOverview = false;
+  state.activePhase = id;
+  state.activeStep = 0;
+  clearInterval(state.timer);
+  render();
+}
+
+function goStep(i) {
+  state.isPlaying = false;
+  state.activeStep = i;
+  clearInterval(state.timer);
+  render();
+}
+
+function goPrev() {
+  state.isPlaying = false;
+  clearInterval(state.timer);
+  const idx = PHASES.findIndex(p => p.id === state.activePhase);
+  if (state.activeStep > 0) { state.activeStep--; }
+  else if (idx > 0) { state.activePhase = PHASES[idx - 1].id; state.activeStep = PHASES[idx - 1].steps.length - 1; }
+  render();
+}
+
+function goNext() {
+  state.isPlaying = false;
+  clearInterval(state.timer);
+  const phase = PHASES.find(p => p.id === state.activePhase);
+  const idx = PHASES.indexOf(phase);
+  if (state.activeStep < phase.steps.length - 1) { state.activeStep++; }
+  else if (idx < PHASES.length - 1) { state.activePhase = PHASES[idx + 1].id; state.activeStep = 0; }
+  render();
+}
+
+function tick() {
+  const phase = PHASES[state.playPhaseIdx];
+  if (!phase) { stopPlay(); return; }
+  if (state.playStepIdx < phase.steps.length - 1) {
+    state.playStepIdx++;
+    state.activeStep = state.playStepIdx;
+  } else {
+    if (state.playPhaseIdx < PHASES.length - 1) {
+      state.playPhaseIdx++;
+      state.playStepIdx = 0;
+      state.activePhase = PHASES[state.playPhaseIdx].id;
+      state.activeStep = 0;
+    } else {
+      stopPlay();
+    }
+  }
+  render();
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
